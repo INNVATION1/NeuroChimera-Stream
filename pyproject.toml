@@ -1,0 +1,108 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neurovocal"
+version = "0.1.0"
+description = "Dual-stream neural decoding to pluggable physical vocal-tract (CHIMERA) and neural phoneme TTS backends"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.24.0",
+    "scipy>=1.11.0",
+    "websockets>=12.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "ruff>=0.4.0",
+    "mypy>=1.10.0",
+]
+tts = [
+    "onnxruntime>=1.17.0",
+    "piper-tts>=1.2.0",
+]
+m1 = [
+    "torch>=2.2.0,<2.6.0",  # <2.6 preserves native MPSNDArray support on macOS 14 Sonoma
+    "onnx>=1.16.0",
+    "onnxscript>=0.1.0",
+    "h5py>=3.10.0",
+    "pylsl>=1.16.0",
+    "cmudict>=1.0.0",
+    "wordfreq>=3.0.0",
+]
+m2 = [
+    "torchaudio>=2.2.0,<2.6.0",
+    "scikit-learn>=1.4.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+neurovocal = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra -q"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "SIM", # flake8-simplify
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["neurovocal"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+    "scipy",
+    "scipy.*",
+    "piper",
+    "piper.*",
+    "torch",
+    "torch.*",
+    "torchaudio",
+    "torchaudio.*",
+    "sklearn",
+    "sklearn.*",
+    "onnx",
+    "onnx.*",
+    "onnxruntime",
+    "onnxruntime.*",
+    "h5py",
+    "h5py.*",
+    "pylsl",
+    "pylsl.*",
+    "cmudict",
+    "wordfreq",
+    "mlx_audio",
+    "mlx_audio.*",
+]
+follow_imports = "silent"
+ignore_missing_imports = true

@@ -1,0 +1,50 @@
+# Standalone .gitignore for NeuroChimera-Stream (Project_NeuroVocal_Stream)
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Isolated datasets, model checkpoints, evaluation outputs, and CHIMERA vendor build
+data/
+models/
+outputs/
+vendor/
+
+# Node / Rust / Wasm build artifacts
+**/node_modules/
+**/.vite/
+**/target/
+**/dist/
+**/build/
+
+# Large binary neural/audio formats
+*.edf
+*.gdf
+*.fif
+*.nwb
+*.mat
+*.h5
+*.hdf5
+*.xdf
+*.pkl
+*.npz
+*.onnx
+*.safetensors
+*.pt
+*.pth
+*.wav
+*.flac
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
