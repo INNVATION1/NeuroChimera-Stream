@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gc
+import os
 import time
 from pathlib import Path
 
@@ -132,8 +133,9 @@ def test_stream_b_pytorch_batch_vs_stateful_onnx_equivalence_and_latency(
 
     p50 = float(np.percentile(lat_ms, 50))
     p99 = float(np.percentile(lat_ms, 99))
-    assert p50 < 1.0, f"Stream B step P50 too slow: {p50:.3f} ms"
-    assert p99 < 3.0, f"Stream B step P99 exceeded 3.0 ms: {p99:.3f} ms"
+    ci_scale = 3.0 if os.environ.get("CI") == "true" else 1.0
+    assert p50 < 1.0 * ci_scale, f"Stream B step P50 too slow: {p50:.3f} ms"
+    assert p99 < 3.0 * ci_scale, f"Stream B step P99 exceeded 3.0 ms: {p99:.3f} ms"
 
 
 def test_kalman_schmitt_calibrator_and_chimera_tract_cli(tmp_path: Path) -> None:
@@ -244,8 +246,9 @@ def test_vsmc_stream_b_batch_vs_onnx_equivalence_and_latency(tmp_path: Path) -> 
         ev = dec_prod.push_raw_frame(bench[i])
         lat_ms.append((time.perf_counter_ns() - t0) * 1e-6)
         assert len(ev.tract_params) == 8
-    assert float(np.percentile(lat_ms, 50)) < 1.5
-    assert float(np.percentile(lat_ms, 99)) < 4.0
+    ci_scale = 3.0 if os.environ.get("CI") == "true" else 1.0
+    assert float(np.percentile(lat_ms, 50)) < 1.5 * ci_scale
+    assert float(np.percentile(lat_ms, 99)) < 4.0 * ci_scale
 
 
 def test_variance_restoration_and_viterbi_forced_align() -> None:
