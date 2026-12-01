@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroChimera-Stream | 双流神经解码 × 双可插拔实时语音合成系统</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #131b31;
+      --surface-2: #192441;
+      --border: #28365b;
+      --text: #e8eefc;
+      --muted: #9fb0d6;
+      --accent: #5eead4;
+      --accent-2: #60a5fa;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #182348 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--mono);
+      background: rgba(96, 165, 250, 0.14);
+      padding: 0.12rem 0.38rem;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    .hero {
+      padding: 2.2rem;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(25, 36, 65, 0.94), rgba(13, 19, 36, 0.96));
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      background: rgba(94, 234, 212, 0.1);
+      color: var(--accent);
+    }
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0 0 1.4rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 78ch;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.62rem 1.15rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #0d9488, #2563eb);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .btn:hover { text-decoration: none; filter: brightness(1.08); }
+    section { margin-top: 2.5rem; }
+    h2 {
+      font-size: 1.35rem;
+      margin: 0 0 1rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.2rem 1.25rem;
+    }
+    .card h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 0.93rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+    }
+    td { color: var(--muted); }
+    tr:last-child td { border-bottom: none; }
+    .tag-ok { color: var(--accent); font-weight: 600; }
+    .tag-no { color: var(--danger); font-weight: 600; }
+    .slot-box {
+      border: 1px dashed #3b4f82;
+      background: rgba(19, 27, 49, 0.7);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+    .slot-meta {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--warn);
+      margin-bottom: 0.45rem;
+    }
+    pre {
+      margin: 0.75rem 0 0;
+      padding: 1rem;
+      border-radius: 12px;
+      background: #070b16;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: #cfe0ff;
+    }
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <div class="badge-row">
+        <span class="badge">Zero Future Lookahead</span>
+        <span class="badge">64B NVCS Binary Protocol</span>
+        <span class="badge">CHIMERA Rust/Wasm FDTD + Piper ONNX</span>
+        <span class="badge">2 × 2 Type-Safe Routing</span>
+      </div>
+      <h1>NeuroChimera-Stream</h1>
+      <p class="subtitle">
+        严格零未来泄露、毫秒级低延迟的双流神经解码（<code>Stream A</code> 离散音素流 / <code>Stream B</code> 50 Hz × 8D 连续发声器官运动学）× 双可插拔语音合成后端（<code>CHIMERA</code> Rust/Wasm 2D 物理声道 + <code>Piper VITS ONNX</code> 神经音素 TTS）实时脑机语音闭环系统。
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/INNVATION1/NeuroChimera-Stream" target="_blank" rel="noopener">GitHub 源码仓库</a>
+        <a class="btn" href="https://github.com/INNVATION1/NeuroChimera-Stream/blob/main/00_Architecture_Design.md" target="_blank" rel="noopener">v2.1 架构说明书</a>
+        <a class="btn" href="https://github.com/INNVATION1/NeuroChimera-Stream/blob/main/01_Final_Evaluation_Report.md" target="_blank" rel="noopener">M0–M4 评估白皮书</a>
+        <a class="btn" href="https://innvation1.github.io/NeuroFlow-Voice/" target="_blank" rel="noopener">姊妹站：NeuroFlow-Voice</a>
+        <a class="btn" href="https://github.com/INNVATION1/BCI-Research" target="_blank" rel="noopener">母仓：BCI-Research</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>双流解码 × 双可插拔合成架构</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Stream A · 因果音素流</h3>
+          <p><code>Day-Specific Softsign Adapter</code> + 因果左侧填充步进卷积 + 单向 <code>GRU-CTC</code>，配合 <code>&lt; 2 ms</code> 扁平前缀树（71,685 词 <code>CMUdict</code> + 零泄露 3-gram）流式纠错与词边界回填。</p>
+        </article>
+        <article class="card">
+          <h3>Stream B · 8D 连续声道流</h3>
+          <p>Group Lasso 空间瓶颈 + 因果空洞 TCN-GRU + 施密特双阈值 VAD 门控，结合快慢双带宽 16D 位置-速度卡尔曼平滑，输出 <code>50 Hz × 8D</code> 连续发声器官控制轨迹。</p>
+        </article>
+        <article class="card">
+          <h3>Backend 1 · CHIMERA 物理声道</h3>
+          <p>经由固定 64 字节小端二进制协议（魔数 <code>0x4E564353</code> <code>"NVCS"</code>）通过 WebSocket 直驱 Rust/Wasm 2D FDTD 空气动力学声道仿真与 60 FPS 矢状面发音器官实时动画。</p>
+        </article>
+        <article class="card">
+          <h3>Backend 2 &amp; Mode C 融合</h3>
+          <p><code>Piper VITS ONNX</code> 直通 IPA 合成（6 音素 / <code>SIL</code> / <code>220 ms</code> 脉冲聚合 + 15 ms Hann 交叉淡入淡出），并支持 <code>Mode C</code> 由 Stream B 驱动呼吸/基频的脑控语调融合。</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>2 × 2 类型安全路由门控与三阶神经模态标度律</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>2 × 2 路由矩阵（<code>DualStreamRuntime</code>）</h3>
+          <table>
+            <thead>
+              <tr><th>解码流 \ 合成后端</th><th>Backend 1 (CHIMERA)</th><th>Backend 2 (Piper TTS)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Stream A</strong>（离散音素）</td><td class="tag-ok">Mode A1（允许）</td><td class="tag-ok">Mode A2（允许）</td></tr>
+              <tr><td><strong>Stream B</strong>（8D 连续轨）</td><td class="tag-ok">Mode B1（允许）</td><td class="tag-no">禁止（抛出异常）</td></tr>
+              <tr><td><strong>Hybrid</strong>（A + B 语调）</td><td class="tag-ok">Mode C（允许）</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>跨空间分辨率诚实性审计（M1–M3）</h3>
+          <table>
+            <thead>
+              <tr><th>里程碑与模态</th><th>公开数据集</th><th>核心定位</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>M1 / M1.5</strong> 皮层内微电极</td><td><code>B2T25</code>（T15 256ch）</td><td>高速 GRU-CTC + 流式 P2G 双后端发声</td></tr>
+              <tr><td><strong>M2 / M2.5</strong> 立体定向 sEEG</td><td><code>Dutch-iBIDS</code></td><td><code>SPARC</code> 8D 逆映射（往返 MCD 1.89 dB）连续合成</td></tr>
+              <tr><td><strong>M3</strong> 无创头皮 EEG</td><td><code>KaraOne</code>（62ch）</td><td>四档频带/表面肌电诚实性消融 + LSL 闭环</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>交互演示与对比试听区（静态托管基础设施就绪）</h2>
+      <div class="slot-box">
+        <div class="slot-meta">STATUS: GitHub Pages 部署管线已就绪 · 静态资源槽位：docs/assets/audio/</div>
+        <p style="margin:0 0 0.85rem; color: var(--muted);">
+          本页面已完成 GitHub Actions 自动部署与静态资源目录配置，后续可直接将轻量压缩的 <code>.mp3</code> / <code>.ogg</code> 音频样本、60 FPS 矢状面物理声道录屏或预计算 64B <code>NVCS</code> 离线回放轨迹（<code>.bin</code>）放入 <code>docs/assets/audio/</code> 并在此展示：
+        </p>
+        <div class="grid">
+          <div class="card">
+            <h3>槽位 1 · Mode A1 vs. A2</h3>
+            <p>同一句解码音素流驱动 CHIMERA 物理声道（A1）与 Piper 神经 TTS（A2）对比试听。</p>
+          </div>
+          <div class="card">
+            <h3>槽位 2 · Mode B1 连续声道</h3>
+            <p><code>Dutch-iBIDS</code> sEEG / <code>T15</code> 50 Hz × 8D 连续发声器官轨迹与矢状面动画演示。</p>
+          </div>
+          <div class="card">
+            <h3>槽位 3 · Mode C 脑控语调</h3>
+            <p>Stream A 音素骨架叠加 Stream B 肺压/基频连续调制的拟人化语调对比。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>本地快速体验（零数据 1 分钟单测 / 3 分钟 Wasm 动画）</h2>
+      <pre>git clone https://github.com/INNVATION1/NeuroChimera-Stream.git
+cd NeuroChimera-Stream
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -e ".[dev,tts,m1,m2]"
+.venv/bin/pytest -v</pre>
+    </section>
+
+    <footer>
+      <span>NeuroChimera-Stream · Part of <a href="https://github.com/INNVATION1/BCI-Research" target="_blank" rel="noopener">BCI-Research</a></span>
+      <span>Code: MIT License · Docs: CC BY-NC-SA 4.0</span>
+    </footer>
+  </main>
+</body>
+</html>
