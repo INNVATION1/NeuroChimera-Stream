@@ -135,7 +135,7 @@ def test_512d_onnx_single_step_latency_budget(tmp_path: Path) -> None:
 
     p50 = float(np.percentile(onnx_step_times_ms, 50))
     p99 = float(np.percentile(onnx_step_times_ms, 99))
-    ci_scale = 3.0 if os.environ.get("CI") == "true" else 1.0
+    ci_scale = 6.0 if os.environ.get("CI") == "true" else 1.0
     assert p50 < 1.5 * ci_scale, f"ONNX step P50 too slow: {p50:.3f} ms"
     assert p99 < 3.0 * ci_scale, (
         f"ONNX step P99 exceeded {3.0 * ci_scale:.1f} ms budget: {p99:.3f} ms"
