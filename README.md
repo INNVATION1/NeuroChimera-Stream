@@ -11,7 +11,7 @@
 > * 🎙️ **当前独立镜像仓**：[NeuroChimera-Stream](https://github.com/INNVATION1/NeuroChimera-Stream)（双流解码 × `CHIMERA` 2D 物理声道 FDTD 与 `Piper` 神经合成）
 > * 🚀 **姊妹旗舰语音基座仓**：[NeuroFlow-Voice](https://github.com/INNVATION1/NeuroFlow-Voice)（`45D SAPPI` × `LibriTTS-R` 40 真人 `1-Step MeanFlow` × 45-Session 纵向与 11 被试 3D 跨脑基座）
 
-* **跨硬件开箱即用**：训练脚本自动识别 **Apple Silicon (`MPS`) / NVIDIA GPU (`CUDA`) / 纯 `CPU`**；实时流式合成与 WebSocket 声道推演在普通笔记本 CPU 上即可流畅运行。
+* **跨硬件开箱即用**：训练脚本自动识别 **NVIDIA GPU (`CUDA`) / Apple Silicon (`MPS`) / 纯 `CPU`**；实时流式合成与 WebSocket 声道推演在普通笔记本 CPU 上即可流畅运行。云端复现请见母仓 [Colab_GPU_Cloud_Reproduction_Guide.md](https://github.com/INNVATION1/BCI-Research/blob/main/docs/Colab_GPU_Cloud_Reproduction_Guide.md) 与 [colab_reproduce_all.py](https://github.com/INNVATION1/BCI-Research/blob/main/scripts/colab_reproduce_all.py)。
 * **全公开免审批数据集**：所有脑电与语音包拉取脚本均为**免注册直连下载 + SHA256 断点校验**，无需申请受控权限。
 
 ---
