@@ -124,11 +124,19 @@ def _estimate_voiced_f0_stats(wav_path: Path) -> dict[str, float]:
 
 
 class _Wav2Vec2ASR:
-    def __init__(self) -> None:
+    def __init__(self, device: torch.device | None = None) -> None:
+        if device is None:
+            if torch.cuda.is_available():
+                device = torch.device("cuda")
+            elif torch.backends.mps.is_available():
+                device = torch.device("mps")
+            else:
+                device = torch.device("cpu")
+        self._device = device
         bundle = torchaudio.pipelines.WAV2VEC2_ASR_BASE_960H
         self._sr = int(bundle.sample_rate)
         self._labels = bundle.get_labels()
-        self._model = bundle.get_model().eval()
+        self._model = bundle.get_model().to(self._device).eval()
 
     def transcribe(self, wav_path: Path) -> str:
         pcm, sr = _read_mono_wav(wav_path)
@@ -139,8 +147,8 @@ class _Wav2Vec2ASR:
         if pk > 1e-4:
             wt = (wt / pk) * 0.85
         with torch.no_grad():
-            em, _ = self._model(wt)
-            ids = torch.argmax(em[0], dim=-1).tolist()
+            em, _ = self._model(wt.to(self._device))
+            ids = torch.argmax(em[0], dim=-1).detach().cpu().tolist()
         toks: list[str] = []
         prev = -1
         for i in ids:

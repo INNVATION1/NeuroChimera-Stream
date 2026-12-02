@@ -206,6 +206,14 @@ def _prepare_or_load_dutch_cache(
     return raw_feats, sparc, meta
 
 
+def _select_accel_device() -> torch.device:
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
 async def run_prong1_dutch_seeg_rescue(
     paths: StoragePaths,
     out_dir: Path,
@@ -232,7 +240,7 @@ async def run_prong1_dutch_seeg_rescue(
         steps=900,
     )
 
-    dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+    dev = _select_accel_device()
     b1 = ChimeraWebSocketBackend(host="127.0.0.1", port=0)
     b1.set_record_history(True)
     await b1.start()
@@ -736,7 +744,7 @@ async def run_prong2_t15_vsmc_stream_b(
         input_dropout=0.20,
         rnn_dropout=0.30,
     )
-    dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+    dev = _select_accel_device()
     ckpt_dir = paths.models_checkpoints / "stream_b_vsmc_b2t25"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     best_pt = ckpt_dir / "best_vsmc_articulatory_8d.pt"
@@ -999,7 +1007,7 @@ async def run_prong2_t15_vsmc_stream_b(
             selected_indices.append(idx)
 
     chimera_bin = paths.vendor_chimera / "target" / "release" / "chimera"
-    asr = _AcousticWav2Vec2ASR(torch.device("cpu"))
+    asr = _AcousticWav2Vec2ASR(dev)
     m1_dir = paths.outputs / "m1_verification"
 
     b1 = ChimeraWebSocketBackend(host="127.0.0.1", port=0)

@@ -141,7 +141,12 @@ class SPARCFeatureInverter:
         import torchaudio
 
         if device is None:
-            dev_str = "mps" if torch.backends.mps.is_available() else "cpu"
+            if torch.cuda.is_available():
+                dev_str = "cuda"
+            elif torch.backends.mps.is_available():
+                dev_str = "mps"
+            else:
+                dev_str = "cpu"
             self.device = torch.device(dev_str)
         else:
             self.device = torch.device(device)

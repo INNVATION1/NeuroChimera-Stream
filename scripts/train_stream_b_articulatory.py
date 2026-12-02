@@ -150,7 +150,12 @@ def train_single_subject(
 ) -> tuple[dict[str, Any], SPARCFeatureInverter | None]:
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
-    dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+    if torch.cuda.is_available():
+        dev = torch.device("cuda")
+    elif torch.backends.mps.is_available():
+        dev = torch.device("mps")
+    else:
+        dev = torch.device("cpu")
 
     raw_feats, sparc, meta, inverter = prepare_or_load_subject_cache(paths, subject_id, inverter)
     n_total = int(raw_feats.shape[0])

@@ -27,7 +27,8 @@ tts = [
     "piper-tts>=1.2.0",
 ]
 m1 = [
-    "torch>=2.2.0,<2.6.0",  # <2.6 preserves native MPSNDArray support on macOS 14 Sonoma
+    "torch>=2.2.0,<2.6.0; sys_platform == 'darwin'",  # <2.6 preserves native MPSNDArray on macOS 14
+    "torch>=2.2.0; sys_platform != 'darwin'",
     "onnx>=1.16.0",
     "onnxscript>=0.1.0",
     "h5py>=3.10.0",
@@ -36,7 +37,8 @@ m1 = [
     "wordfreq>=3.0.0",
 ]
 m2 = [
-    "torchaudio>=2.2.0,<2.6.0",
+    "torchaudio>=2.2.0,<2.6.0; sys_platform == 'darwin'",
+    "torchaudio>=2.2.0; sys_platform != 'darwin'",
     "scikit-learn>=1.4.0",
 ]
 

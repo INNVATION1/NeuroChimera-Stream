@@ -593,7 +593,12 @@ async def run_m3_audit(
         inverter=inverter,
     )
 
-    dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+    if torch.cuda.is_available():
+        dev = torch.device("cuda")
+    elif torch.backends.mps.is_available():
+        dev = torch.device("mps")
+    else:
+        dev = torch.device("cpu")
     b1 = ChimeraWebSocketBackend(host="127.0.0.1", port=0)
     b1.set_record_history(True)
     await b1.start()
